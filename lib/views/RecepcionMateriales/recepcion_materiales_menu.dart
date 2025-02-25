@@ -13,6 +13,9 @@ import 'package:ivra_app/widgets/customLongButton.dart';
 import 'package:ivra_app/utils/texts.dart';
 import 'package:ivra_app/utils/icon_library.dart';
 
+import '../Inventarios/inventoryRecord_Screen.dart';
+import 'history_screen/history_page.dart';
+
 class MenuMaterialsReception extends StatefulWidget {
   final List<dynamic> usuarioPermisos;
 
@@ -90,6 +93,7 @@ class _MenuMaterialsReception extends State<MenuMaterialsReception>{
                       Navigator.push(
                         context,
                         MaterialPageRoute(builder: (context) => CapturaMaterial()),
+
                         //MaterialPageRoute(builder: (context) => InventoryRecords()),
                       );
                     },
@@ -121,6 +125,11 @@ class _MenuMaterialsReception extends State<MenuMaterialsReception>{
                   CustomLongButton(
                     text: 'Historico',
                     onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const HistoryPage()),
+                       // MaterialPageRoute(builder: (context) => InventoryRecords()),
+                      );
                     },
                     icon: IconLibrary.iconClock,
                   ),
