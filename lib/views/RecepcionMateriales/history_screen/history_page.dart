@@ -132,6 +132,7 @@ class _HistoryPageState extends State<HistoryPage> {
                 fontSize: 16),),
         ));
   }
+
   Widget _table(){
     return Container(
       margin: const EdgeInsets.only(left: 20,top: 15),

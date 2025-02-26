@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-
+import 'package:syncfusion_flutter_signaturepad/signaturepad.dart';
+import 'dart:ui' as ui;
 import '../../../utils/color_palette.dart';
 
 class ConsultaHPage extends StatefulWidget {
@@ -333,7 +334,7 @@ class _ConsultaHPageState extends State<ConsultaHPage> {
     );
   }
 
-  Widget _singsVerification(){
+  Widget _singsVerification({ String title = 'Titulo de cuadro'}){
     return Container(
       margin: const EdgeInsets.only(
           bottom: 5
@@ -350,7 +351,7 @@ class _ConsultaHPageState extends State<ConsultaHPage> {
           Column(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              const Text("Quien solicita: Lider Recibo.",style:  TextStyle(color: Colors.white,fontWeight: FontWeight.w100
+               Text(title,style:  const TextStyle(color: Colors.white,fontWeight: FontWeight.w100
               ),),
               Container(
                 padding: const EdgeInsets.all(5),
@@ -359,6 +360,28 @@ class _ConsultaHPageState extends State<ConsultaHPage> {
                 decoration: const BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.all(Radius.circular(5)),
+                ),
+                child: SfSignaturePad(
+                  key: _signaturePadKey2,
+                  backgroundColor: Colors.white,
+                  strokeColor: Colors.black,
+                  minimumStrokeWidth: 1.0,
+                  maximumStrokeWidth: 4.0,
+                ),
+              ),
+              Expanded(
+                child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      ElevatedButton(
+                        onPressed: _handleSaveButtonPressed2,
+                        child: const Text('Revisar Firma'),
+                      ),
+                      ElevatedButton(
+                        onPressed: _handleClearButtonPressed2,
+                        child: const Text('Limpiar Firma'),
+                      )
+                    ]
                 ),
               ),
             ],
@@ -375,11 +398,82 @@ class _ConsultaHPageState extends State<ConsultaHPage> {
                   borderRadius: BorderRadius.all(Radius.circular(5)),
                   color: Colors.white
                 ),
+                child: SfSignaturePad(
+                  key: _signaturePadKey,
+                  backgroundColor: Colors.white,
+                  strokeColor: Colors.black,
+                  minimumStrokeWidth: 1.0,
+                  maximumStrokeWidth: 4.0,
+                ),
               ),
-            ],
-          ),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                  ElevatedButton(
+                     onPressed: _handleSaveButtonPressed,
+                     child: const Text('Revisar Firma'),
+                  ),
+                  ElevatedButton(
+                    onPressed: _handleClearButtonPressed,
+                    child: const Text('Limpiar Firma'),
+                  )
+                ]
+                ),
+              ),
+            ],),
         ],
       ),
     );
+  }
+
+  final GlobalKey<SfSignaturePadState> _signaturePadKey = GlobalKey<SfSignaturePadState>();
+  final GlobalKey<SfSignaturePadState> _signaturePadKey2 = GlobalKey<SfSignaturePadState>();
+
+  void _handleSaveButtonPressed() async {
+    final data = await _signaturePadKey.currentState!.toImage(pixelRatio: 3.0);
+    final bytes = await data.toByteData(format: ui.ImageByteFormat.png);
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (context) => Scaffold(
+        appBar: AppBar(
+          backgroundColor: ColorPalette.primaryColor,
+          title: const Text('Verificar firma'),
+        ),
+        body: Center(
+          child: Container(
+            padding: const EdgeInsets.all(3),
+            color: Colors.grey,
+            child: Image.memory(bytes!.buffer.asUint8List()),
+          ),
+        ),
+      ),
+    ));
+  }
+  void _handleSaveButtonPressed2() async {
+    final data = await _signaturePadKey2.currentState!.toImage(pixelRatio: 3.0);
+    final bytes = await data.toByteData(format: ui.ImageByteFormat.png);
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (context) => Scaffold(
+        appBar: AppBar(
+          backgroundColor: ColorPalette.primaryColor,
+          title: const Text('Verificar firma'),
+        ),
+        body: Center(
+          child: Container(
+            padding: const EdgeInsets.all(3),
+            color: Colors.grey,
+            child: Image.memory(bytes!.buffer.asUint8List()),
+          ),
+        ),
+      ),
+    ));
+  }
+
+
+  void _handleClearButtonPressed(){
+    _signaturePadKey.currentState!.clear();
+  }
+  void _handleClearButtonPressed2(){
+    _signaturePadKey2.currentState!.clear();
   }
 }
