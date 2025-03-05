@@ -55,6 +55,7 @@ class MyApp extends StatelessWidget {
           fontFamily:
               'Montserrat-Medium', // Nombre de la fuente registrada en Flutter
                primaryColor: ColorPalette.primaryColor,
+          useMaterial3: false
         ),
         // Mandar llamar las pantallas
         home: SplashScreenWidget(),

@@ -12,6 +12,7 @@ class HistoryPage extends StatefulWidget {
   State<HistoryPage> createState() => _HistoryPageState();
 }
 
+
 class _HistoryPageState extends State<HistoryPage> {
   late Size size;
   @override
@@ -24,7 +25,7 @@ class _HistoryPageState extends State<HistoryPage> {
         shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(bottom: Radius.circular(10))
         ),
-        title: const Text('Historico',),
+        title: const Text('Historico'),
       ),
       body: _body(),
     );
@@ -69,7 +70,7 @@ class _HistoryPageState extends State<HistoryPage> {
                     ),
                   ),
                   onPressed: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (context)=> const ConsultaHPage()));
+                    Navigator.push(context,MaterialPageRoute(builder: (context)=> const ConsultaHPage()));
                   },
                   child:   const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -205,7 +206,6 @@ class _HistoryPageState extends State<HistoryPage> {
               fontSize: 16),),
       ));
   }
-
 
 
 }

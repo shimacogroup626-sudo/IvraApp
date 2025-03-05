@@ -103,7 +103,7 @@ class YoutubeRecepcion {
                               _mostrarAlertaContrasena(context);
                             },
                             style: ElevatedButton.styleFrom(
-                              primary: ColorPalette.backgroundColor,
+                              backgroundColor: ColorPalette.backgroundColor,
                             ),
                             child: const Text(
                               'ADMINISTRAR',

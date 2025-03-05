@@ -9,9 +9,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_datawedge/flutter_datawedge.dart';
 import 'dart:async';
 import 'dart:io';
+/*
 import 'package:flutter_datawedge/models/action_result.dart';
 import 'package:flutter_datawedge/models/scan_result.dart';
 import 'package:flutter_datawedge/models/scanner_status.dart';
+*/
 import 'package:ivra_app/models/InventarioModels/almacen.dart';
 import 'package:ivra_app/models/InventarioModels/inventariosProceso.dart';
 import 'package:ivra_app/utils/color_palette.dart';
@@ -144,7 +146,7 @@ class _ZebraScannerConteoDosState extends State<ZebraScannerConteoDos> {
 
   Future<void> initScanner() async {
     if (Platform.isAndroid) {
-      fdw = FlutterDataWedge(profileName: 'DataWedgeFlutterDemo');
+      fdw = FlutterDataWedge();
       onScanResultListener = fdw.onScanResult.listen((result) {
         setState(() {
           scanResults.add(result);
@@ -469,7 +471,7 @@ class _ZebraScannerConteoDosState extends State<ZebraScannerConteoDos> {
     return ElevatedButton(
       onPressed: () {alertConfirmSend();},
       style: ElevatedButton.styleFrom(
-        primary: ColorPalette.ok,
+        backgroundColor: ColorPalette.ok,
         minimumSize: const Size(160, 35),
       ),
       child: const Text(Texts.send),
@@ -628,7 +630,7 @@ class _ZebraScannerConteoDosState extends State<ZebraScannerConteoDos> {
   ElevatedButton addCodeManually() {
     return ElevatedButton(onPressed: () {alertCodeManually();},
       style: ElevatedButton.styleFrom(
-        primary: ColorPalette.primaryColor,
+        backgroundColor: ColorPalette.primaryColor,
         minimumSize: const Size(160, 35),
       ),
       child: const Text(Texts.insertRecordManually),

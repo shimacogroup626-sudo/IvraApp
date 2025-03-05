@@ -16,8 +16,7 @@ class CustomLongButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          primary: color == null ? ColorPalette.primaryColor : color,
-          onPrimary: ColorPalette.backgroundColor,
+          foregroundColor: ColorPalette.backgroundColor, backgroundColor: color ?? ColorPalette.primaryColor,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),

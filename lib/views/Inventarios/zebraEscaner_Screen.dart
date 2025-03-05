@@ -13,9 +13,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_datawedge/flutter_datawedge.dart';
 import 'dart:async';
 import 'dart:io';
-import 'package:flutter_datawedge/models/action_result.dart';
+/*import 'package:flutter_datawedge/models/action_result.dart';
 import 'package:flutter_datawedge/models/scan_result.dart';
 import 'package:flutter_datawedge/models/scanner_status.dart';
+*/
 import 'package:ivra_app/models/InventarioModels/almacen.dart';
 import 'package:ivra_app/utils/color_palette.dart';
 import 'package:ivra_app/widgets/ElevatedButton.dart';
@@ -135,7 +136,7 @@ class _ZebraScannerProductsState extends State<ZebraScannerProducts> {
 
   Future<void> initScanner() async {
     if (Platform.isAndroid) {
-      fdw = FlutterDataWedge(profileName: 'DataWedgeFlutterDemo');
+      fdw = FlutterDataWedge( );
       onScanResultListener = fdw.onScanResult.listen((result) {
         setState(() {
           scanResults.add(result);
@@ -481,7 +482,7 @@ class _ZebraScannerProductsState extends State<ZebraScannerProducts> {
         alertConfirmSend();
       },
       style: ElevatedButton.styleFrom(
-        primary: ColorPalette.ok,
+        backgroundColor: ColorPalette.ok,
         minimumSize: const Size(160, 35),
       ),
       child: const Text(Texts.send),
@@ -595,7 +596,7 @@ class _ZebraScannerProductsState extends State<ZebraScannerProducts> {
         alertCodeManually();
       },
       style: ElevatedButton.styleFrom(
-        primary: ColorPalette.primaryColor,
+        backgroundColor: ColorPalette.primaryColor,
         minimumSize: const Size(160, 35),
       ),
       child: const Text(Texts.insertRecordManually),
