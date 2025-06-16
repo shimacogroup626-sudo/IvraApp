@@ -1,0 +1,10 @@
+^C:\USERS\PABLO\DOCUMENTS\IVRA_PROYECT\IVRA_APP\BUILD\WINDOWS\X64\CMAKEFILES\737011C845A051A58F902CC55EAC6179\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -SC:/Users/Pablo/Documents/Ivra_proyect/Ivra_app/windows -BC:/Users/Pablo/Documents/Ivra_proyect/Ivra_app/build/windows/x64 --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Users/Pablo/Documents/Ivra_proyect/Ivra_app/build/windows/x64/ivraapp.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
