@@ -1,12 +1,14 @@
 import 'package:ivra_app/models/RecepcionMaterialesModels/conteoIncidencias.dart';
 
+import 'conteoTarima.dart';
+
 class ListaIncidenciaMaterial {
   String material;
   String color;
-  List<ConteoIncidencias> listConteo;
+  List<ConteoTarima> listConteo;
   List<String> listIncidencias;
   List<String> listAccionRealizar;
-  String se_entrega_calidad;
+  String seEntregaCalidad;
 
   ListaIncidenciaMaterial({
     required this.material,
@@ -14,7 +16,7 @@ class ListaIncidenciaMaterial {
     required this.listConteo,
     required this.listIncidencias,
     required this.listAccionRealizar,
-    required this.se_entrega_calidad,
+    required this.seEntregaCalidad,
   });
 
   Map<String, dynamic> toMap() {
@@ -24,7 +26,7 @@ class ListaIncidenciaMaterial {
       'listConteo': listConteo.map((conteo) => conteo.toMap()).toList(),
       'incidencias': listIncidencias,
       'accion_realizar': listAccionRealizar,
-      'se_entrega_calidad': se_entrega_calidad,
+      'se_entrega_calidad': seEntregaCalidad,
     };
   }
 }

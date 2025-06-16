@@ -16,34 +16,41 @@ import '../../widgets/my_textfieldicon.dart';
 import '../../widgets/outlinedButton.dart';
 
 class IncidenciaMaterial extends StatefulWidget {
-  const IncidenciaMaterial({super.key});
+  List<ListaRegistroMaterial> listCegMaterial;
+   IncidenciaMaterial({ super.key, required this.listCegMaterial });
 
   @override
   _IncidenciaMaterialState createState() => _IncidenciaMaterialState();
 }
 class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
 
+List<ListaRegistroMaterial> _selectedItems = [];
+  late Size size;
   //variables para editar registro
-  TextEditingController inputMaterialEditPrimary = TextEditingController();
-  TextEditingController inputColorEditPrimary = TextEditingController();
-  TextEditingController inputCountEditPrimary = TextEditingController();
-  TextEditingController inputIncidentsEditPrimary = TextEditingController();
-  TextEditingController inputActionToTakeEditPrimary = TextEditingController();
-  TextEditingController inputDeliveredToQualityEditPrimary = TextEditingController();
-  TextEditingController inputtotalPackagesEditPrimary= TextEditingController();
-  TextEditingController inputmeasurementUnitEditPrimary= TextEditingController();
-  TextEditingController NombreMaterial= TextEditingController();
-  TextEditingController ColorMaterial= TextEditingController();
-  TextEditingController ConteoMaterial1= TextEditingController();
-  TextEditingController ConteoMaterial2= TextEditingController();
-  TextEditingController Incidencias = TextEditingController();
-  TextEditingController Accion_Realizar = TextEditingController();
-  TextEditingController Se_Entrega_Calidad = TextEditingController();
-  TextEditingController CantidadMaterial= TextEditingController();
+  final inputMaterialEditPrimary = TextEditingController();
+  final inputColorEditPrimary = TextEditingController();
+  final inputCountEditPrimary = TextEditingController();
+  final inputIncidentsEditPrimary = TextEditingController();
+  final inputActionToTakeEditPrimary = TextEditingController();
+  final inputDeliveredToQualityEditPrimary = TextEditingController();
+  final inputtotalPackagesEditPrimary= TextEditingController();
+  final inputmeasurementUnitEditPrimary= TextEditingController();
+  final NombreMaterial= TextEditingController();
+  final ColorMaterial= TextEditingController();
+  final ConteoMaterial1= TextEditingController();
+  final ConteoMaterial2= TextEditingController();
+  final Incidencias = TextEditingController();
+  final Accion_Realizar = TextEditingController();
+  final Se_Entrega_Calidad = TextEditingController();
+  final CantidadMaterial= TextEditingController();
+
+
 
   String selectItem = "Metros";
   String totalEdit ="";
   List<ConteoTarima> listConteoTarima =  [];
+  int index = 0;
+  String entregaCalidadString = "";
 
   //Variables para Editar CheckPoints
   bool _checkHumedo = false;
@@ -57,26 +64,30 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
   bool _checkIdentificar = false;
   bool _checkInspeccionar= false;
   bool _checkEmpaquetar= false;
-
+  bool _seEntregaCalidadCheck = false;
   // Listas ConteoInicidencias
   List<ConteoIncidencias> listConteoIncidencias = [];
   List<ListaRegistroMaterial> registrosMateriales = [];
   List<ListaIncidenciaMaterial> incidenciasMateriales = [];
+
   List<String> listIncidencias = [];
   List<String> listAccionRealizar = [];
-
+  List<ListaRegistroMaterial> listTarimas = [];
+  List<ListaRegistroMaterial> listTarimaIncidencia = [];
   @override
   void initState(){
+    listTarimas = widget.listCegMaterial!;
     super.initState();
   }
   @override
   Widget build(BuildContext context) {
+    size = MediaQuery.of(context).size;
     return Scaffold(
         appBar: AppBar(
           title: const Center(
             child: Text(
               'Incidencias de Contenedor',
-              style: TextStyle(
+                style: TextStyle(
                 fontSize: 18.0,
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -97,7 +108,10 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
         ),
         body: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
+            padding: const EdgeInsets.symmetric(
+                horizontal: 10.0,
+                vertical: 8.0
+            ),
             child: Row(
               children: [
                 SizedBox(
@@ -121,30 +135,16 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
                         text: 'Registrar',
                         color: ColorPalette.purpleColor2,
                         onPressed: () {
-                          showDialog(context: context, barrierDismissible: false,
-                              builder:(BuildContext context){
-                                return StatefulBuilder(
-                                    builder: (BuildContext context, StateSetter setState)
-                                    {
-                                      return ScaffoldMessenger(child: Builder(
-                                        builder: (context) => Scaffold(
-                                            backgroundColor: Colors.transparent,
-                                            body: alertDialogIncidenciasMaterial(setState, context)
-                                        ),
-                                      )
-                                      );
-                                    }
-                                );
-                              });
+                          _seleccionTarima();
                           //logica del funcionamiento del boton
                         },
                         icon: IconLibrary.iconAddCapture,
                       ),
                       const SizedBox(height: 8.0),
-                      CustomLongButton(
-                        text: 'Siguiente',
-                        onPressed: () {
-                          Navigator.of(context).pop();
+                         CustomLongButton(
+                           text: 'Siguiente',
+                           onPressed: () {
+                           Navigator.of(context).pop();
                         },
                         icon: IconLibrary.iconNext,
                       ),
@@ -155,6 +155,115 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
             ),
           ),
         )
+    );
+  }
+  _seleccionIncidencia(){
+    return showDialog(
+        context: context,
+        builder: (context,){
+          return StatefulBuilder(
+              builder: (context, setStateDialog){
+                return alertDialogAccionARealizarMaterial(setStateDialog, context);
+              }
+          );
+        }
+    );
+  }
+_seleccionTarima() {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext context) {
+      return StatefulBuilder(
+        builder: (context, setStateDialog) {
+          return CustomAlertDialog(
+            title: 'Seleccione una tarima',
+            actions: [
+              Text("Elementos seleccionados: ${listTarimaIncidencia.length} / ${listTarimas.length}"),
+              Spacer(),
+              ElevatedButtonIVRA(
+                text: 'Salir',
+                onPressed: () {
+                  listTarimaIncidencia.clear();
+                  Navigator.pop(context); // Cerrar diálogo
+                },
+              ),
+              ElevatedButtonIVRA(
+                text: 'Siguiente',
+                onPressed: () {
+                  setState(() {}); // Asegurar actualización en la pantalla principal
+                  Navigator.pop(context);
+                  _seleccionIncidencia();
+                  alertDialogIncidenciasMaterial( setStateDialog, context );
+                },
+              ),
+            ],
+            content: Row(
+              children: [
+                SizedBox(
+                  width: 500,
+                  height: 500,
+                  child: ListView.builder(
+                    itemCount: listTarimas.length,
+                    controller: ScrollController(),
+                    itemBuilder: (context, index) {
+                      final tarima = listTarimas[index];
+                      return _cardTarima(tarima, index, setStateDialog);
+                    },
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+
+
+  Widget _cardTarima (ListaRegistroMaterial regMat, index, Function setStateDialog) {
+    bool isSelectedContainer = listTarimaIncidencia.contains(regMat);
+    return GestureDetector(
+      onTap: (){
+        print(listTarimaIncidencia);
+        setStateDialog((){
+          if(isSelectedContainer){
+            listTarimaIncidencia.remove(regMat);
+          } else {
+            listTarimaIncidencia.add(regMat);
+          }
+        });
+      },
+      child: Container(
+        height: 50,
+        width: 200,
+        margin: const EdgeInsets.only(bottom:5),
+        decoration: BoxDecoration(
+        color: isSelectedContainer? ColorPalette.primaryColor: Colors.blue,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+           color: isSelectedContainer? Colors.blue: Colors.grey,
+           width: isSelectedContainer? 2.5:1
+          )
+        ),
+        child: Row(
+          //mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            SizedBox(width: 10),
+            Expanded(
+                child: Text(regMat.tarima.toString(), style: TextStyle(color: Colors.white),)),
+            Expanded(
+                child: Text(regMat.material, style: TextStyle(color: Colors.white))),
+            Expanded(
+                child: Text(regMat.unidad_medida, style: TextStyle(color: Colors.white))),
+            Expanded(
+                child: Text(regMat.listConteo.length.toString(), style: TextStyle(color: Colors.white))),
+            Expanded(
+                child: Text(regMat.material.length as String, style: TextStyle(color: Colors.white)))
+          ],
+        ),
+      ),
     );
   }
   //tabla para mostrar los productos registrados
@@ -266,7 +375,10 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
                           textAlign: TextAlign.center,
                         ),),
                         Container(height: 20, color: ColorPalette.backgroundColor,width: 2,),
-                        SizedBox(width: 90, child: Row(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center,
+                        SizedBox(width: 90,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Column(
                               children: [
@@ -274,7 +386,7 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
                                   Row(
                                     children: [
                                       Text(
-                                        incidenciasMateriales[index].listConteo[i].cantidadRollos.toString(),
+                                         incidenciasMateriales[index].listConteo[i].cantidadRollos.toString(),
                                         textAlign: TextAlign.center,
                                       ),
                                       const SizedBox(width: 5.0),
@@ -319,10 +431,10 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
                         Container(height: 20, color: ColorPalette.backgroundColor,width: 2,),
                         SizedBox(width: 90,
                           child: Switch(
-                            value: incidenciasMateriales[index].se_entrega_calidad == 'Si',
+                            value: incidenciasMateriales[index].seEntregaCalidad == 'Si',
                             onChanged: (bool value) {
                               setState(() {
-                                incidenciasMateriales[index].se_entrega_calidad = value ? 'Si' : 'No';
+                                incidenciasMateriales[index].seEntregaCalidad = value ? 'Si' : 'No';
                               });
                             },
                           ),
@@ -336,7 +448,7 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
                       inputColorEditPrimary.text=incidenciasMateriales[index].color;
                       inputIncidentsEditPrimary.text=incidenciasMateriales[index].listIncidencias.toString();
                       inputActionToTakeEditPrimary.text=incidenciasMateriales[index].listAccionRealizar.toString();
-                      inputDeliveredToQualityEditPrimary.text=incidenciasMateriales[index].se_entrega_calidad;
+                      inputDeliveredToQualityEditPrimary.text=incidenciasMateriales[index].seEntregaCalidad;
                     });
                     //alertEdit(index);
                     alertEditMaterial(index);
@@ -413,7 +525,7 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
                           }
                       );
                     });
-              }else{
+              } else {
                 CustomSnackBar.showInfoSnackBar(context, "Completa los campos para continuar");
               }
             }
@@ -546,7 +658,7 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
       actions: [
         OutlinedButtonIVRA(
             text: Texts.accept,
-            onPressed: ()async {
+            onPressed: () async {
               Navigator.pop(context);
               await showDialog(context: context, barrierDismissible: false,
                   builder:(BuildContext context){
@@ -691,7 +803,9 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
                           builder: (BuildContext context,
                               StateSetter setState) {
                             return ScaffoldMessenger(child: Builder(
-                              builder: (context) => Scaffold(backgroundColor: Colors.transparent, body: alertDialogAccionARealizarMaterial(setState, context)
+                              builder: (context) => Scaffold(
+                                  backgroundColor: Colors.transparent,
+                                  body: alertDialogAccionARealizarMaterial(setState, context)
                                   ),
                             )
                             );
@@ -705,7 +819,8 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
                           builder: (BuildContext context,
                               StateSetter setState) {
                             return ScaffoldMessenger(child: Builder(
-                              builder: (context) => Scaffold(backgroundColor: Colors.transparent, body: alertDialogAccionARealizarMaterial(setState, context)
+                              builder: (context) => Scaffold(backgroundColor: Colors.transparent,
+                                  body: alertDialogAccionARealizarMaterial(setState, context)
                                   ),
                             )
                             );
@@ -891,7 +1006,8 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
                   }else{
                     listAccionRealizar.remove("Medir");
                   }
-                  _checkMedir = value ?? false;
+                  _checkMedir = value;
+
                 });
               },
             ),
@@ -905,7 +1021,7 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
                   }else{
                     listAccionRealizar.remove("Identificar");
                   }
-                  _checkIdentificar = value ?? false;
+                  _checkIdentificar = value;
                 });
               },
             ),
@@ -919,7 +1035,7 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
                   }else{
                     listAccionRealizar.remove("Inspeccionar");
                   }
-                  _checkInspeccionar = value ?? false;
+                  _checkInspeccionar = value;
                 });
               },
             ),
@@ -933,7 +1049,7 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
                   }else{
                     listAccionRealizar.remove("Empaquetar");
                   }
-                  _checkEmpaquetar = value ?? false;
+                  _checkEmpaquetar = value;
                 });
               },
             ),
@@ -947,10 +1063,30 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
                   }else{
                     listAccionRealizar.remove("Otro");
                   }
-                  _checkOtro = value ?? false;
+                  _checkOtro = value ;
                 });
               },
             ),
+          Divider(
+            height: 2,
+            color: ColorPalette.backgroundThirdColor,
+            thickness: 2,
+          ),
+            CheckboxListTile(
+              title: const Text('Se entrega a calidad'),
+              value: _seEntregaCalidadCheck,
+              onChanged: (value) {
+                setState(() {
+                  if(value!){
+                    entregaCalidadString = 'Se entrregara a calidad';
+                  }else if(!value){
+                    entregaCalidadString = ' Nose entregara a calidad';
+                  }
+                  _seEntregaCalidadCheck = value ;
+                });
+              },
+            ),
+
           ],
         ),
       ),
@@ -958,22 +1094,23 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
         ElevatedButtonIVRA(
             text: Texts.accept,
             onPressed: () async {
-              saveMaterial(
-                listConteoIncidencias,
-                NombreMaterial.text,
-                ColorMaterial.text,
-                listIncidencias,
-                listAccionRealizar,
-                Se_Entrega_Calidad.text,);
-              ColorMaterial.text = "";
-              ConteoMaterial1.text = "";
-              ConteoMaterial2.text = "";
-              NombreMaterial.text = "";
-              Se_Entrega_Calidad.text = '';
-              Accion_Realizar.text = "";
-              listConteoIncidencias = [];
-              listIncidencias = [];
-              listAccionRealizar = [];
+              addIncidencia(
+              material: listTarimaIncidencia.first.material,
+              color: listTarimaIncidencia.first.color,
+              listConteoIncidencias: listTarimaIncidencia.first.listConteo.toList(),
+              listIncidencias: listAccionRealizar ,
+              listAccionRealizar: listAccionRealizar,
+              seEntregaCalidad: Se_Entrega_Calidad.text,
+              );
+              // ColorMaterial.text = "";
+              // ConteoMaterial1.text = "";
+              // ConteoMaterial2.text = "";
+              // NombreMaterial.text = "";
+              // Se_Entrega_Calidad.text = '';
+              // Accion_Realizar.text = "";
+              // listConteoIncidencias = [];
+              // listIncidencias = [];
+              // listAccionRealizar = [];
               Navigator.pop(context);
               if(_checkSinEtiqProv || _checkEtiqNVisi) {
                 await showDialog(context: context, barrierDismissible: false,
@@ -998,6 +1135,22 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
             }
         )
       ],
+    );
+  }
+  void addIncidencia(
+      {required String material,
+      required String color,
+      required List<ConteoTarima> listConteoIncidencias,
+      required List<String> listIncidencias,
+      required List<String> listAccionRealizar,
+      required String seEntregaCalidad}){
+    ListaIncidenciaMaterial listaIncidenciaMaterial =  ListaIncidenciaMaterial(
+        material: material,
+        color: color,
+        listConteo: listConteoIncidencias,
+        listIncidencias: listIncidencias,
+        listAccionRealizar: listAccionRealizar,
+        seEntregaCalidad: seEntregaCalidad
     );
   }
   Widget alertDialogCantidadMaterial(StateSetter setState, BuildContext context){
@@ -1160,23 +1313,72 @@ class _IncidenciaMaterialState extends State<IncidenciaMaterial> {
       },
     );
   }
-  void saveMaterial(
-      List<ConteoIncidencias> listConteoIncidencias,
-      String material,
-      String color,
-      List<String> listIncidencias,
-      List<String> listAccionRealizar,
-      String se_entrega_calidad
-      ) async {
-    ListaIncidenciaMaterial listaIncidenciaMaterial = await ListaIncidenciaMaterial(
-        material: material,
-        color: color,
-        listConteo: listConteoIncidencias,
+
+  // void saveMaterial(
+  //     List<ConteoIncidencias> listConteoIncidencias,
+  //     String material,
+  //     String color,
+  //     List<String> listIncidencias,
+  //     List<String> listAccionRealizar,
+  //     String seEntregaCalidad
+  //     )  {
+  //   ListaIncidenciaMaterial listaIncidenciaMaterial =  ListaIncidenciaMaterial(
+  //       material: material,
+  //       color: color,
+  //       listConteo: listConteoIncidencias,
+  //       listIncidencias: listIncidencias,
+  //       listAccionRealizar: listAccionRealizar,
+  //       seEntregaCalidad: seEntregaCalidad
+  //   );
+  //       incidenciasMateriales.add(listaIncidenciaMaterial);
+  //       setState((){});
+  // }
+
+  _addToTable(){
+    incidenciasMateriales.add(ListaIncidenciaMaterial(
+        material: listTarimaIncidencia[index].material,
+        color: listTarimaIncidencia[index].color,
+        listConteo: listTarimaIncidencia.first.listConteo.toList(),
         listIncidencias: listIncidencias,
         listAccionRealizar: listAccionRealizar,
-        se_entrega_calidad: se_entrega_calidad
-    );
-        incidenciasMateriales.add(listaIncidenciaMaterial);
-        setState((){});
+        seEntregaCalidad: entregaCalidadString
+    ));
   }
   }
+
+class ListaRegistroMaterial2 {
+  final String material;
+  String color;
+  List<ConteoTarima> listConteo;
+  List<String> listIncidencias;
+  List<String> listAccionRealizar;
+  String seEntregaCalidad;
+  ListaRegistroMaterial2({
+    required this.material,
+    required this.color,
+    required this.listConteo,
+    required this.listIncidencias,
+    required this.listAccionRealizar,
+    required this.seEntregaCalidad,
+  });
+}
+
+class ListaIncidencia2{
+  String? material;
+  String? color;
+  List<ConteoTarima> listConteo;
+  List<String> listIncidencias;
+  List<String> listAccionRealizar;
+  String seEntregaCalidad;
+  bool selected;
+
+  ListaIncidencia2({
+    this.material,
+    this.color,
+    required this.listConteo,
+    required this.listIncidencias,
+    required this.listAccionRealizar,
+    this.seEntregaCalidad = 'No',
+    this.selected = false,
+  });
+}

@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:ivra_app/controllers/ProductosController/almacenProductoController.dart';
+import 'package:ivra_app/controllers/ProductosController/color_producto_controller.dart';
 import 'package:ivra_app/controllers/RecepcionMaterialesControllers/contenedorDetailsController.dart';
+import 'package:ivra_app/models/ProductosModels/almacenProducto.dart';
+import 'package:ivra_app/models/ProductosModels/color_producto_model.dart';
 import 'package:ivra_app/models/RecepcionMaterialesModels/conteoTarima.dart';
 import 'package:ivra_app/utils/color_palette.dart';
 import 'package:ivra_app/utils/texts.dart';
+import 'package:ivra_app/widgets/autocomplete_decoration.dart';
 import 'package:ivra_app/widgets/customLongButton.dart';
+import 'package:ivra_app/widgets/handleException.dart';
+import '../../controllers/ProductosController/productoController.dart';
 import '../../controllers/RecepcionMaterialesControllers/conteoController.dart';
+import '../../models/ProductosModels/producto.dart';
 import '../../models/RecepcionMaterialesModels/contenedorConteo_id_model.dart';
 import '../../models/RecepcionMaterialesModels/contenedorDetails_id_Model.dart';
 import 'package:ivra_app/widgets/dropdown_decoration.dart';
@@ -26,6 +34,12 @@ class RegistroMaterial extends StatefulWidget {
   _RegistroMaterialState createState() => _RegistroMaterialState();
 }
 class _RegistroMaterialState extends State<RegistroMaterial> {
+
+  List<String> productoString = [];
+  List<String> productoColorString = [];
+  String nombreMaterial="", colorMaterial = "";
+
+  Producto? productoEncontrado;
 
   //variables para editar registro
   final TextEditingController inputMaterialEditPrimary = TextEditingController();
@@ -50,8 +64,12 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
   List<ConteoTarima> listConteoTarima =  [];
   int numTarima = 1;
   List<ListaRegistroMaterial> registrosMateriales = [];
+  List<Producto> listProducto = [];
+  List<ColorProducto> listColorProducto = [];
   @override
   void initState(){
+    _getProducto();
+    _getColorProducto();
   super.initState();
   }
 
@@ -174,15 +192,22 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
                       },
                        icon: IconLibrary.iconAddCapture,
                     ),
-                    const SizedBox(height: 8.0),
+                    const SizedBox(
+                        height: 8.0
+                    ),
                     CustomLongButton(
                       text: 'Incidencia',
                       color: ColorPalette.amber,
                       onPressed: () {
+                        print(registrosMateriales);
+                        if(registrosMateriales.isEmpty){
+                          CustomSnackBar.showInfoSnackBar(context, 'Por favor agrega contenido a la tarima');
+                        } else {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) => IncidenciaMaterial()),
+                          MaterialPageRoute(builder: (context) => IncidenciaMaterial(   listCegMaterial:registrosMateriales,)),
                         );
+                        }
                       },
                       icon: IconLibrary.iconIncidence,
                     ),
@@ -288,7 +313,11 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
             borderRadius: BorderRadius.circular(10.0),
             ),
             // inicio de encabezado
-            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 10
+              ),
              child:  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const SizedBox(
@@ -393,13 +422,18 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
                           ),),
                           Container(height: 20, color: ColorPalette.backgroundColor,width: 2,),
                           ///Sin scroll
-                          SizedBox(width: 90, child: Row(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center,
+                          SizedBox(width: 90,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Column(mainAxisAlignment: MainAxisAlignment.center,children: [
                                 for (int i = 0; i < registrosMateriales[index].listConteo.length; i ++)...[
                                   Row(
                                     children: [
-                                      SizedBox(width: 90,child: Text(
+                                      SizedBox(
+                                        width: 90,
+                                        child: Text(
                                         '${registrosMateriales[index].listConteo[i].cantidadRollos.toString()} X '
                                             '${registrosMateriales[index].listConteo[i].metraje.toString()} ${registrosMateriales[index].listConteo[i].unidadMedida}',
                                         textAlign: TextAlign.center,
@@ -407,13 +441,21 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
                                     ],
                                   ),
                                   if(i+1 != registrosMateriales[index].listConteo.length)...[
-                                    Container(height: 1, width: 90, color: ColorPalette.backgroundThirdColor,)
+                                    Container(
+                                      height: 1,
+                                      width: 90,
+                                      color: ColorPalette.backgroundThirdColor,
+                                    )
                                   ]
                                 ]
                               ],),
                             ],
                           ),),
-                          Container(height: 20, color: ColorPalette.backgroundColor,width: 2,),
+                          Container(
+                            width: 2,
+                            height: 20,
+                            color: ColorPalette.backgroundColor,
+                          ),
                           SizedBox(width: 90,
                             child: Text(
                               registrosMateriales[index].bultosTotales.toString(),
@@ -463,8 +505,16 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
                     ),
                   ),
                   if(index+1 != registrosMateriales.length)...[
-                    const Padding(padding: EdgeInsets.symmetric(horizontal: 10),
-                      child: Divider(height: 2, color: ColorPalette.backgroundColor, thickness: 2,),)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 10
+                      ),
+                      child: Divider(
+                        height: 2,
+                        color: ColorPalette.backgroundColor,
+                        thickness: 2,
+                      ),
+                    )
                   ]
                 ],);
               },
@@ -482,12 +532,18 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
           child: Column(
             children: [
               const SizedBox(height: 15,),
-              MyTextfieldIcon(labelText: 'Nombre del material',
-                labelStyle: const TextStyle(fontSize: 15, color: ColorPalette.primaryColor),
-                textController: _nombreMaterial, colorLine: ColorPalette.primaryColor,
-                suffixIcon: const Icon(IconLibrary.iconFile, color: ColorPalette.primaryColor,),
-                textStyle: const TextStyle(fontSize: 15), enabled: true, onTap: (){}, toUpperCase: false,
-                 onChanged: null, ),
+              MyAutocomplete(
+                  labelText: 'Material',
+                  text: nombreMaterial,
+                  toUppercase: true,
+                  dropdownItems: productoString,
+                  suffixIcon: const Icon(IconLibrary.iconFile,
+                    color: ColorPalette.primaryColor,),
+                  onValueChanged: (value){
+                    nombreMaterial = value ?? "";
+                  },
+                  onValueChange: (value){}
+                  ),
             ],
           ),
         ),
@@ -501,7 +557,7 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
         ElevatedButtonIVRA(
             text: Texts.accept,
             onPressed: () async {
-              if(_nombreMaterial.text != ""){
+              if(nombreMaterial != ""){
                 Navigator.pop(context);
                 await showDialog(context: context, barrierDismissible: false,
                     builder:(BuildContext context){
@@ -519,7 +575,7 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
                       );
                     });
 
-              }else{
+              } else {
                 CustomSnackBar.showInfoSnackBar(context, "Completa los campos para continuar");
               }
             }
@@ -527,6 +583,8 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
       ],
     );
   }
+
+  ///TODO: complete the autocomplete
   Widget alertDialogColorMaterial(StateSetter setState, BuildContext context){
     return CustomAlertDialog(
       title: 'Introduce el color del material',
@@ -536,12 +594,25 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
           child: Column(
             children: [
               const SizedBox(height: 15,),
-              MyTextfieldIcon(labelText: 'Color del material',
+             /*MyTextfieldIcon(labelText: 'Color del material',
                 labelStyle: const TextStyle(fontSize: 15, color: ColorPalette.primaryColor),
                 textController: _colorMaterial, colorLine: ColorPalette.primaryColor,
                 suffixIcon: const Icon(IconLibrary.iconEdit, color: ColorPalette.primaryColor,),
                 textStyle: const TextStyle(fontSize: 15), enabled: true, onTap: (){}, toUpperCase: false,
                 onChanged: null, ),
+              */
+              MyAutocomplete(
+                  labelText: 'Color del material',
+                  text: colorMaterial,
+                  toUppercase: true,
+                  dropdownItems: productoColorString,
+                  suffixIcon: const Icon(IconLibrary.iconFile,
+                    color: ColorPalette.primaryColor,),
+                  onValueChanged: (value){
+                    colorMaterial = value ?? "";
+                  },
+                  onValueChange: (value){}
+              ),
             ],
           ),
         ),
@@ -550,9 +621,11 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
         ElevatedButtonIVRA(
             text: Texts.accept,
             onPressed: () async {
-              if(_colorMaterial.text != ""){
+              if(colorMaterial != ""){
+
                 Navigator.pop(context);
-                await showDialog(context: context, barrierDismissible: false,
+                await showDialog(context: context,
+                    barrierDismissible: false,
                     builder:(BuildContext context){
                       return StatefulBuilder(
                           builder: (BuildContext context, StateSetter setState)
@@ -568,7 +641,7 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
                       );
                     });
 
-              }else{
+              } else {
                 CustomSnackBar.showInfoSnackBar(context, "Completa los campos para continuar");
               }
             }
@@ -584,18 +657,34 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
         child: Form(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(width: 350, height: 50, child:
-               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
+              SizedBox(width: 350, height: 50,
+                child:  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                 children: [
                 SizedBox(width: 50, child:  MyTextfieldIcon(labelText: '',
-                  labelStyle: const TextStyle(fontSize: 15, color: ColorPalette.primaryColor),
-                  textController: _conteoMaterial1, colorLine: ColorPalette.primaryColor,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: false), onChanged: null,
-                  textStyle: const TextStyle(fontSize: 15), enabled: true, onTap: (){}, toUpperCase: false,
-                  ),),
+                  labelStyle: const TextStyle(
+                      fontSize: 15,
+                      color: ColorPalette.primaryColor),
+                  textController: _conteoMaterial1,
+                  colorLine: ColorPalette.primaryColor,
+                  keyboardType: const TextInputType.numberWithOptions(
+                      decimal: false
+                  ),
+                  onChanged: null,
+                  textStyle: const TextStyle(fontSize: 15),
+                  enabled: true,
+                  onTap: (){},
+                  toUpperCase: false,
+                  ),
+                ),
                 const Icon(IconLibrary.iconX, color: ColorPalette.textColor,),
-                SizedBox(width: 50, child:  MyTextfieldIcon(labelText: '',
-                  labelStyle: const TextStyle(fontSize: 15, color: ColorPalette.primaryColor),
-                  textController: _conteoMaterial2, colorLine: ColorPalette.primaryColor,
+                SizedBox(width: 50,
+                  child:  MyTextfieldIcon(labelText: '',
+                  labelStyle: const TextStyle(
+                      fontSize: 15,
+                      color: ColorPalette.primaryColor
+                  ),
+                  textController: _conteoMaterial2,
+                    colorLine: ColorPalette.primaryColor,
                   keyboardType: const TextInputType.numberWithOptions(decimal: false), onChanged: null,
                   textStyle: const TextStyle(fontSize: 15), enabled: true, onTap: (){}, toUpperCase: false,
                 ),),
@@ -621,7 +710,9 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
                   if(int.tryParse(_conteoMaterial1.text) == null){
                     CustomSnackBar.showInfoSnackBar(context, "Ingresa una cantidad de rollos completos");
                   }else{
-                    listConteoTarima.add(ConteoTarima(idConteo: listConteoTarima.length+1, numTarima: numTarima,
+                    listConteoTarima.add(ConteoTarima(
+                        idConteo: listConteoTarima.length+1,
+                        numTarima: numTarima,
                         cantidadRollos: int.parse(_conteoMaterial1.text), metraje: double.parse(_conteoMaterial2.text),
                         unidadMedida: unidadMedida));
                     _conteoMaterial1.text = "";
@@ -631,7 +722,11 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
                 },),
               ],),),
               const SizedBox(height: 15,),
-              Container(height: 200, width: 350, decoration: BoxDecoration(color: ColorPalette.backgroundSecondaryColor, borderRadius: BorderRadius.circular(10)),
+              Container(height: 200, width: 350,
+                decoration: BoxDecoration(
+                    color: ColorPalette.backgroundSecondaryColor,
+                    borderRadius: BorderRadius.circular(10)
+                ),
                 child: SingleChildScrollView(
                  child: Padding(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   child: Column(mainAxisAlignment: MainAxisAlignment.start,children: [
@@ -658,16 +753,20 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
             text: "Continuar",
             onPressed: ()async {
               if(listConteoTarima.isNotEmpty) {
-                saveMaterial(listConteoTarima,
+                saveMaterial(
+                    listConteoTarima,
                     numTarima,
-                    _nombreMaterial.text,
-                    _colorMaterial.text,
-                    listConteoTarima.length.toString(), selectItem);
-                _colorMaterial.text = "";
-                _conteoMaterial1.text = "";
-                _conteoMaterial2.text = "";
-                _nombreMaterial.text = "";
-                listConteoTarima = [];
+                    nombreMaterial,
+                    colorMaterial,
+                    listConteoTarima.length.toString(),
+                    selectItem
+                );
+                    nombreMaterial="";
+                    colorMaterial = "";
+                    _conteoMaterial1.text = "";
+                    _conteoMaterial2.text = "";
+                    _nombreMaterial.text = "";
+                    listConteoTarima = [];
                 Navigator.pop(context);
                 await showDialog(context: context,
                     barrierDismissible: false,
@@ -704,6 +803,7 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
             text: Texts.no,
             onPressed: () {
               numTarima++;
+
               Navigator.of(context).pop();
               /*Navigator.pushReplacement(
                 context,
@@ -868,17 +968,53 @@ class _RegistroMaterialState extends State<RegistroMaterial> {
       },
     );
   }
-  void saveMaterial(List<ConteoTarima> listConteoTarima, int tarima, String material, String color, String bultos_totales, String unidad_medida) async{
-    ListaRegistroMaterial listaRegistroMaterial= await ListaRegistroMaterial(
+  void saveMaterial(
+      List<ConteoTarima> listConteoTarima, int tarima, String material, String color,
+      String bultosTotales, String unidadMedida
+      ) async {
+    ListaRegistroMaterial listaRegistroMaterial =  ListaRegistroMaterial(
         tarima: tarima,
         material: material,
         color: color,
         listConteo: listConteoTarima,
-        bultos_totales: bultos_totales,
-        unidad_medida: unidad_medida);
+        bultos_totales: bultosTotales,
+        unidad_medida: unidadMedida
+    );
     registrosMateriales.add(listaRegistroMaterial);
-    setState(() {
+    setState(() { });
+  }
 
+  Future<void> _getProducto() async {
+    try{
+      final productoProv = ProductoProvider();
+      List<Producto>?  productsFetched = await productoProv.getProducto();
+      if(!mounted) return;
+      setState(() {
+        listProducto = productsFetched;
+        productoString = productsFetched
+            .map((e) => e.nombre)
+            .where((nombre)=> nombre.isNotEmpty)
+            .toList()
+            ..sort((a,b) => a.length.compareTo(b.length))
+            ..remove("");
+      });
+    } catch (e, stackTrace) {
+      debugPrint("Error en getProductos: $e\n$stackTrace");
+      ConnectionExceptionHandler().handleConnectionException(context, e);
+    }
+  }
+  
+  Future<void> _getColorProducto() async {
+    final colorProducto = ColorProductoProvider();
+    List<ColorProducto> colorsFetched = await colorProducto.getColorProducto();
+    setState(() {
+      listColorProducto = colorsFetched;
+      productoColorString = colorsFetched
+      .map((c)=> c.nombre)
+      .where((colorNombre) => colorNombre.isNotEmpty)
+      .toList()
+      ..sort((a,b) => a.length.compareTo(b.length))
+      ..remove(" ");
     });
   }
 }

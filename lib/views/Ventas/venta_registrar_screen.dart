@@ -49,7 +49,6 @@ import '../../widgets/outlinedButton.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 class VentaRegistrarScreen extends StatefulWidget {
-
   String usuario;
   String vendedorID;
   String usuarioID;
@@ -360,7 +359,8 @@ class _VentaRegistrarScreen extends State<VentaRegistrarScreen> {
                 ],),
                 Text(fecha)
               ],),
-            MyAutocomplete(labelText: "Cliente",
+            MyAutocomplete(
+                labelText: "Cliente",
                 labelStyle: const TextStyle(color: ColorPalette.primaryColor),
                 dropdownItems: listClientePedidoString,
                 colorLine: ColorPalette.secondaryColor,
@@ -765,7 +765,7 @@ class _VentaRegistrarScreen extends State<VentaRegistrarScreen> {
           await myShowDialog(alertDialogConfirmar("Editar producto", () async {
             LoadingDialog.showLoadingDialog(context, Texts.loadingData);
             nombreProducto = compraDetail.nombreProducto;
-            productoEncontrado = await listProducto.firstWhere(
+            productoEncontrado =  listProducto.firstWhere(
                     (element) => element.nombre == nombreProducto);
             await getAlmacenProducto(compraDetail.productoID);
             await getPrecioProducto(compraDetail.productoID);
@@ -850,7 +850,8 @@ class _VentaRegistrarScreen extends State<VentaRegistrarScreen> {
             children: [
               const SizedBox(height: 5,),
               MyAutocomplete(
-                  labelText: "Producto", text: nombreProducto,
+                  labelText: "Producto",
+                  text: nombreProducto,
                   labelStyle: const TextStyle(color: ColorPalette.primaryColor),
                   dropdownItems: listProductoString,
                   colorLine: ColorPalette.primaryColor,
@@ -858,7 +859,8 @@ class _VentaRegistrarScreen extends State<VentaRegistrarScreen> {
                   textStyle: const TextStyle(color: ColorPalette.textColor),
                   onValueChanged: (String? value) async {
                     nombreProducto = value ?? "";
-                    productoEncontrado = await listProducto.firstWhere(
+                    ///----------------------------------------------------------
+                    productoEncontrado = listProducto.firstWhere(
                             (element) => element.nombre == nombreProducto);
                     if (productoEncontrado != null) {
                       LoadingDialog.showLoadingDialog(context, Texts.loadingData);
@@ -869,8 +871,7 @@ class _VentaRegistrarScreen extends State<VentaRegistrarScreen> {
                       await getPrecioProducto(productoID);
 
                       if(listAlmacenProducto.isNotEmpty){
-                        double existenciasTotales = listAlmacenProducto.fold(0.0,
-                                (total, almacenProducto) => (total + almacenProducto.existencia ?? 0.0));
+                        double existenciasTotales = listAlmacenProducto.fold(0.0,(total, almacenProducto) => (total + almacenProducto.existencia ?? 0.0));
                         this.existenciasTotales = existenciasTotales;
                         _precioController.text = listPrecioproducto.first.precio.toString();
                         pedidoEnable = true;
@@ -1047,18 +1048,16 @@ class _VentaRegistrarScreen extends State<VentaRegistrarScreen> {
                   textStyle: const TextStyle(color: ColorPalette.textColor),
                   onValueChanged: (String? value) async {
                     nombreProducto = value ?? "";
-                    productoEncontrado = await listProducto.firstWhere(
+                    productoEncontrado =  listProducto.firstWhere(
                             (element) => element.nombre == nombreProducto);
                     if (productoEncontrado != null) {
                       LoadingDialog.showLoadingDialog(context, Texts.loadingData);
                       _productoController.text = productoEncontrado!.nombre;//
                       String productoID = productoEncontrado!.productoID;
-
                       await getAlmacenProducto(productoID);
                       await getPrecioProducto(productoID);
                       if(listAlmacenProducto.isNotEmpty){
-                        double existenciasTotales = listAlmacenProducto.fold(0.0,
-                                (total, almacenProducto) => (total + almacenProducto.existencia ?? 0.0));
+                        double existenciasTotales = listAlmacenProducto.fold(0.0,(total, almacenProducto) => (total + almacenProducto.existencia ?? 0.0));
                         this.existenciasTotales = existenciasTotales;
                         _precioController.text = listPrecioproducto.first.precio.toString();
                         pedidoEnable = true;
@@ -1437,9 +1436,8 @@ class _VentaRegistrarScreen extends State<VentaRegistrarScreen> {
   }
   Future<void> getAlmacenProducto(String productoID) async {
     try {
-      List<AlmacenProducto>? almacenProducto = await AlmacenProductoProvider()
-          .getAlmacenamientoProducto(productoID);
-      listAlmacenProducto = await almacenProducto;
+      List<AlmacenProducto>? almacenProducto = await AlmacenProductoProvider().getAlmacenamientoProducto(productoID);
+      listAlmacenProducto =  almacenProducto;
       print(almacenProducto.isEmpty);
       //listAlmacenProducto = almacenProducto;
       setState(() {});

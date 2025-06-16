@@ -37,14 +37,14 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => UsuarioProvider()),
-        ChangeNotifierProvider(create: (_) => VideoProvider()),
-        ChangeNotifierProvider(create: (_) => AsistenteProvider()),
-        ChangeNotifierProvider(create: (_) => LugarProvider()),
-        ChangeNotifierProvider(create: (_) => UsuarioPermisoProvider()),
-        ChangeNotifierProvider(create: (_) => AlmacenProvider()),
-        ChangeNotifierProvider(create: (_) => UbicacionProvider('ec3a0fe5-17b4-4005-9fab-77c595aa690d')),
-        ChangeNotifierProvider(create: (_) => ReunionInfoProvider()),
+        ChangeNotifierProvider( create: (_) => UsuarioProvider()),
+        ChangeNotifierProvider( create: (_) => VideoProvider()),
+        ChangeNotifierProvider( create: (_) => AsistenteProvider()),
+        ChangeNotifierProvider( create: (_) => LugarProvider()),
+        ChangeNotifierProvider( create: (_) => UsuarioPermisoProvider()),
+        ChangeNotifierProvider( create: (_) => AlmacenProvider()),
+        ChangeNotifierProvider( create: (_) => UbicacionProvider('ec3a0fe5-17b4-4005-9fab-77c595aa690d')),
+        ChangeNotifierProvider( create: (_) => ReunionInfoProvider()),
 
       ],
       child: MaterialApp(
@@ -60,7 +60,9 @@ class MyApp extends StatelessWidget {
         // Mandar llamar las pantallas
         home: SplashScreenWidget(),
         routes: {
-          'login': (_) => LoginScreen(key: UniqueKey()),
+          'login': (_) => LoginScreen(
+              key: UniqueKey()
+          ),
           'home': (_) => const HomeScreen(
                 usuario: 'guest',
                 nombre_Completo: 'guest',

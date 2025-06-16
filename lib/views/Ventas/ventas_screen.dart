@@ -712,6 +712,7 @@ class _VentasScreen extends State<VentasScreen> {
       connectionExceptionHandler.handleConnectionException(context, e);
     }
   }
+
   Future<void> getClientePedido() async {
     try {
       ClientePedidoProvider clientePedidoProvider = ClientePedidoProvider();
@@ -735,9 +736,17 @@ class _VentasScreen extends State<VentasScreen> {
         LoadingDialog.hideLoadingDialog(context);
         if(listProducto.isNotEmpty && listClientePedido.isNotEmpty){
           await Navigator.push(context,MaterialPageRoute(builder:
-              (context) =>  VentaRegistrarScreen(usuario: usuario, vendedorID: vendedorID, usuarioID: usuarioID,
-            listProducto: listProducto, listProductoString: listProductoString,listClientePedido: listClientePedido,
-            listClientePedidoString: listClientePedidoString,)));
+              (context) =>  VentaRegistrarScreen(
+                usuario: usuario,
+                vendedorID: vendedorID,
+                usuarioID: usuarioID,
+                listProducto: listProducto,
+                listProductoString: listProductoString,
+                listClientePedido: listClientePedido,
+                listClientePedidoString: listClientePedidoString,
+              )
+            )
+          );
           await getPedidos(pedidosProvider);
         }else{
           CustomSnackBar.showErrorSnackBar(context, Texts.errorGettingData);

@@ -171,12 +171,14 @@ class _MenuMaterialsReception extends State<MenuMaterialsReception>{
         ),
         Text('Usuario de calidad'),
         SizedBox(height: 10,),
+
        /* CustomLongButton(
           text: 'Por Capturar',
           onPressed: () {},
           icon: IconLibrary.iconAddCapture,
         ),
         const SizedBox(height: 10),*/
+
         CustomLongButton(
           text: 'En Proceso',
           onPressed: () async {

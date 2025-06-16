@@ -199,7 +199,9 @@ class _Captura_Final_MaterialState extends State<Captura_Final_Material> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const SizedBox(height: 2),
-                                Container(decoration: BoxDecoration(color: ColorPalette.primaryColor, borderRadius: BorderRadius.circular(10)),
+                                Container(decoration: BoxDecoration(
+                                    color: ColorPalette.primaryColor,
+                                    borderRadius: BorderRadius.circular(10)),
                                   child: const Padding(padding: EdgeInsets.all(5),child: Text(
                                     'INTERIOR',
                                     style: TextStyle(
