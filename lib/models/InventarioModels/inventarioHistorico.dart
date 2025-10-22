@@ -1,4 +1,5 @@
 
+
 import 'dart:convert';
 
 List<InventarioHistorico> inventarioHistoricoFromJson(String str) => List<InventarioHistorico>.from(json.decode(str).map((x) => InventarioHistorico.fromJson(x)));
