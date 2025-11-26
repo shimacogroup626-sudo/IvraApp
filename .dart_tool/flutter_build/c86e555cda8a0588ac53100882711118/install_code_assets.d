@@ -1,1 +1,0 @@
- C:\\Users\\Pablo\\Documents\\Ivra_proyect\\Ivra_app\\.dart_tool\\flutter_build\\c86e555cda8a0588ac53100882711118\\native_assets.json: 
